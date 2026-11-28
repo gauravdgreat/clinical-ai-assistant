@@ -1,0 +1,17 @@
+type Query{
+    chatHistory:[ChatMessage!]!
+}
+type Mutation{
+    sendMessage(message:String!):ChatResponse!
+    clearHistory:Boolean!
+}
+type ChatMessage{
+    id:ID!
+    role:String!
+    content:String!
+    timestamp:String!
+}
+type ChatResponse{
+    userMessage:ChatMessage!
+    assistantMessage:ChatMessage!
+}
