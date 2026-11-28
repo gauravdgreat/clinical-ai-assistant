@@ -14,9 +14,11 @@ public class ChatService {
 
     private final List<ChatMessage> history = new CopyOnWriteArrayList<>();
     private final GeminiService geminiService;
+    private final OpenFdaService openFdaService;
 
-    public ChatService(GeminiService geminiService) {
+    public ChatService(GeminiService geminiService, OpenFdaService openFdaService) {
         this.geminiService = geminiService;
+        this.openFdaService = openFdaService;
         history.add(new ChatMessage(
                 UUID.randomUUID().toString(),
                 "assistant",
@@ -39,7 +41,8 @@ public class ChatService {
                 Instant.now().toString()
         );
 
-        String aiReply = geminiService.generateReply(history, trimmedContent);
+        String fdaContext = openFdaService.fetchDrugContext(trimmedContent).orElse("");
+        String aiReply = geminiService.generateReply(history, trimmedContent, fdaContext);
 
         ChatMessage assistantMessage = new ChatMessage(
                 UUID.randomUUID().toString(),

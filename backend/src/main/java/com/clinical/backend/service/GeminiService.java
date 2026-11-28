@@ -34,18 +34,19 @@ public class GeminiService {
                 .build();
     }
 
-    public String generateReply(List<ChatMessage> history, String latestUserMessage) {
+    public String generateReply(List<ChatMessage> history, String latestUserMessage, String fdaContext) {
         List<Content> contents = new ArrayList<>();
 
         for (ChatMessage msg : history) {
             String geminiRole = "assistant".equals(msg.role()) ? "model" : "user";
             contents.add(new Content(geminiRole, List.of(new Part(msg.content()))));
         }
+
         String finalPrompt = (fdaContext != null && !fdaContext.isBlank())
                 ? "Use the following verified FDA data to ground your answer:\n" + fdaContext + "\nUser Question: " + latestUserMessage
                 : latestUserMessage;
 
-        contents.add(new Content("user", List.of(new Part(latestUserMessage))));
+        contents.add(new Content("user", List.of(new Part(finalPrompt))));
 
         GeminiRequest requestBody = new GeminiRequest(
                 new SystemInstruction(List.of(new Part(SYSTEM_PROMPT))),
